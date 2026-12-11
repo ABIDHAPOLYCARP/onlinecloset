@@ -1,0 +1,10 @@
+SECRET_KEY=your_django_secret_key
+DEBUG=True
+
+# Safaricom Daraja Sandbox Credentials
+MPESA_ENVIRONMENT=sandbox
+MPESA_CONSUMER_KEY=aEsClTeuJDy9jUexmuVhmPy6BAQbynt2KAk6BsANRAAfh7YM
+MPESA_CONSUMER_SECRET=Iq7vbMkxXVMuAwns5iuMAoptIALAwVMNn0JJpJ2mVzzzOrpUm5qMqthJyRh2lxAH
+MPESA_SHORTCODE=174379
+MPESA_PASSKEY=Iq7vbMkxXVMuAwns5iuMAoptIALAwVMNn0JJpJ2mVzzzOrpUm5qMqthJyRh2lxAH
+MPESA_CALLBACK_URL= https://envy-eel-pretty.ngrok-free.dev/api/mpesa/callback/
