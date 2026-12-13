@@ -4,18 +4,18 @@ import { useShop } from "../context/ShopContext";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../services/api";
 
-
-
-
 function Checkout() {
     const { cart, cartTotal } = useShop();
 
     const [payment, setPayment] = useState("mpesa");
+    const [fullName, setFullName] = useState("");
+    const [email, setEmail] = useState("");
     const [phone, setPhone] = useState("");
+    const [city, setCity] = useState("");
+    const [address, setAddress] = useState("");
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
 
-    // Handle M-Pesa payment
     async function handlePayment() {
         if (!phone.trim()) {
             setMessage("Please enter your M-Pesa phone number.");
@@ -36,58 +36,61 @@ function Checkout() {
             const data = await apiRequest(
                 "/mpesa/stk-push/",
                 {
+                    customer_name: fullName.trim(),
+                    email: email.trim(),
                     phone_number: phone.trim(),
-                    amount: Number(cartTotal),
+                    delivery_city: city.trim(),
+                    delivery_address: address.trim(),
+
+                    items: cart.map((item) => ({
+                        product_id: item.id,
+                        quantity: item.quantity
+                    }))
                 },
                 token
             );
 
             setMessage(
                 data.message ||
-                "M-Pesa request sent successfully! Check your phone and enter your PIN."
+                "M-Pesa request sent. Check your phone and enter your PIN."
             );
 
         } catch (error) {
-            console.error("M-Pesa error:", error);
-            setMessage(error.message || "Unable to initiate M-Pesa payment.");
-
+            console.error("Checkout error:", error);
+            setMessage(
+                error.message || "Unable to process your order."
+            );
         } finally {
             setLoading(false);
         }
     }
 
-    // Handle checkout submission
     async function handleSubmit(e) {
         e.preventDefault();
+
+        if (loading) return;
 
         if (payment === "mpesa") {
             await handlePayment();
         } else {
             setMessage(
-                "Cash on Delivery selected. Your order is ready for processing."
+                "Cash on Delivery is selected. Order processing must be confirmed by the store."
             );
         }
     }
 
-    // Empty shopping cart
-    if (!cart || !cart.length) {
+    if (!cart || cart.length === 0) {
         return (
             <section className="section">
                 <h2>Your shopping bag is empty.</h2>
-
-                <Link to="/shop">
-                    Continue shopping
-                </Link>
+                <Link to="/shop">Continue shopping</Link>
             </section>
         );
     }
 
     return (
         <section className="section checkout-page">
-
-            <span className="eyebrow">
-                ALMOST YOURS
-            </span>
+            <span className="eyebrow">ALMOST YOURS</span>
 
             <h1 className="page-heading">
                 Secure Checkout
@@ -97,22 +100,22 @@ function Checkout() {
                 className="checkout-form"
                 onSubmit={handleSubmit}
             >
-
-                {/* DELIVERY INFORMATION */}
-
                 <div>
-
                     <h2>Delivery Information</h2>
 
                     <input
                         type="text"
                         placeholder="Full Name"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
                         required
                     />
 
                     <input
                         type="email"
                         placeholder="Email Address"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
                         required
                     />
 
@@ -127,20 +130,21 @@ function Checkout() {
                     <input
                         type="text"
                         placeholder="County / City"
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
                         required
                     />
 
                     <textarea
                         placeholder="Delivery Address"
+                        value={address}
+                        onChange={(e) => setAddress(e.target.value)}
                         required
                     />
-
-                    {/* PAYMENT METHOD */}
 
                     <h2>Payment Method</h2>
 
                     <label className="payment-option">
-
                         <input
                             type="radio"
                             name="payment"
@@ -151,13 +155,10 @@ function Checkout() {
                                 setMessage("");
                             }}
                         />
-
                         M-Pesa
-
                     </label>
 
                     <label className="payment-option">
-
                         <input
                             type="radio"
                             name="payment"
@@ -168,17 +169,11 @@ function Checkout() {
                                 setMessage("");
                             }}
                         />
-
                         Cash on Delivery
-
                     </label>
-
                 </div>
 
-                {/* ORDER SUMMARY */}
-
                 <aside className="summary">
-
                     <h2>Your Order</h2>
 
                     {cart.map((item) => (
@@ -208,11 +203,8 @@ function Checkout() {
                                 ? "PAY WITH M-PESA"
                                 : "PLACE MY ORDER"}
                     </button>
-
                 </aside>
-
             </form>
-
         </section>
     );
 }
