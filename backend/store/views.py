@@ -1,13 +1,13 @@
+
 from django.http import JsonResponse
-from django.shortcuts import render
 from rest_framework import generics, permissions
+
 from .serializers import RegisterSerializer
 
-# Cfrom django.http import JsonResponse
 
 def index(request):
     return JsonResponse({
-        'message': 'Welcome to Closet Store API!'
+        'message': 'Welcome to SUE COLLECTION API!'
     })
 
 

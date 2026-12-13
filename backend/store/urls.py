@@ -1,12 +1,7 @@
-
-
 from django.urls import path
-from . import views
-from .views import RegisterView
-from rest_framework_simplejwt.views import TokenObtainPairView
+from .views import index, RegisterView
 
 urlpatterns = [
-    path('', views.index, name='store'),
-    path('Register/', RegisterView.as_view(), name='Register'),
-    path('Login/', TokenObtainPairView.as_view(), name='Login'),
+    path('', index, name='store-home'),
+    path('register/', RegisterView.as_view(), name='register'),
 ]
